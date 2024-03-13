@@ -11,11 +11,16 @@ import xyz.codevomit.combo.bot.Combo;
 import xyz.codevomit.combo.command.DailyCommand;
 import xyz.codevomit.combo.command.OnCommand;
 import xyz.codevomit.combo.command.SelectionCommand;
+import xyz.codevomit.combo.command.SubscribeCommand;
+import xyz.codevomit.combo.data.DataService;
+import xyz.codevomit.combo.data.repo.SubscriptionRepository;
+import xyz.codevomit.combo.data.telegram.Subscription;
 import xyz.codevomit.combo.scrap.search.ComicsIds;
 import xyz.codevomit.combo.scrap.search.Scraper;
 
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Slf4j
 public class SimpleUpdatePolicy implements CommandPolicy<Message> {
@@ -23,9 +28,12 @@ public class SimpleUpdatePolicy implements CommandPolicy<Message> {
     private Combo combo;
     private Scraper scraper;
 
-    public SimpleUpdatePolicy(Combo combo, Scraper scraper) {
+    private DataService dataService;
+
+    public SimpleUpdatePolicy(Combo combo, Scraper scraper, DataService dataService) {
         this.combo = combo;
         this.scraper = scraper;
+        this.dataService = dataService;
     }
 
     @Override
@@ -69,7 +77,7 @@ public class SimpleUpdatePolicy implements CommandPolicy<Message> {
         Message message = null;
         for (String id : ComicsIds.IDS){
             try {
-                InputStream stream = scraper.contentAsInputStream(id, LocalDate.now());
+                InputStream stream = scraper.contentAsInputStream(id, LocalDate.now().minus(1, ChronoUnit.DAYS));
                 InputFile file = new InputFile(stream, id + " daily");
                 SendPhoto photo = SendPhoto.builder()
                         .photo(file)
@@ -82,6 +90,19 @@ public class SimpleUpdatePolicy implements CommandPolicy<Message> {
             }
         }
         return message;
+    }
+
+    @Override
+    public Message processSubscribeCommand(SubscribeCommand subscribeCommand) {
+        Subscription sub = new Subscription();
+        sub.setChatId(subscribeCommand.getMessage().getChatId());
+        dataService.saveSubscription(sub);
+        try {
+            SendMessage response = new SendMessage(subscribeCommand.getMessage().getChatId().toString(), "OK");
+            return combo.execute(response);
+        }catch (TelegramApiException e){
+            throw new RuntimeException(e);
+        }
     }
 
     private Message sendError(OnCommand onCommand) throws TelegramApiException {

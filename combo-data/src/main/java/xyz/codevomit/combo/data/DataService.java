@@ -1,8 +1,10 @@
 package xyz.codevomit.combo.data;
 
 import xyz.codevomit.combo.data.repo.ReceivedMessageRepository;
+import xyz.codevomit.combo.data.repo.SubscriptionRepository;
 import xyz.codevomit.combo.data.repo.TelegramChatRepository;
 import xyz.codevomit.combo.data.telegram.ReceivedMessage;
+import xyz.codevomit.combo.data.telegram.Subscription;
 import xyz.codevomit.combo.data.telegram.TelegramUser;
 
 import java.time.ZonedDateTime;
@@ -13,11 +15,14 @@ public class DataService {
 
     private ReceivedMessageRepository receivedMessageRepo;
 
+    private SubscriptionRepository subRepo;
+
     public DataService(TelegramChatRepository telegramChatRepo,
-            ReceivedMessageRepository receivedMessageRepo){
+            ReceivedMessageRepository receivedMessageRepo, SubscriptionRepository subRepo){
 
         this.telegramChatRepo = telegramChatRepo;
         this.receivedMessageRepo = receivedMessageRepo;
+        this.subRepo = subRepo;
     }
 
     public ReceivedMessage saveReceivedMessage(Integer messageId,
@@ -40,5 +45,9 @@ public class DataService {
         receivedMessage.setText(text);
 
         return receivedMessageRepo.save(receivedMessage);
+    }
+
+    public Subscription saveSubscription(Subscription sub) {
+        return  subRepo.save(sub);
     }
 }

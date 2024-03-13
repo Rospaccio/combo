@@ -17,6 +17,7 @@ public abstract class ComboCommand<T> {
         messageToCommandCunstructorMap.put("/daily", DailyCommand::new);
         messageToCommandCunstructorMap.put("/selection", SelectionCommand::new);
         messageToCommandCunstructorMap.put("/on", OnCommand::new);
+        messageToCommandCunstructorMap.put("/subscribe", SubscribeCommand::new);
     }
 
     @Getter

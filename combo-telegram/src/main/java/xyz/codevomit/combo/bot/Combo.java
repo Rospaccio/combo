@@ -42,7 +42,7 @@ public class Combo extends TelegramLongPollingBot {
             try {
                 var stream = getClass().getClassLoader().getResourceAsStream(secretFileName);
                 if(stream == null){
-                    log.error("ERROR! File 'secret' not found");
+                    log.error("ERROR! File 'secret-dev' not found");
                 }
                 token = IOUtils.toString(stream, Charset.defaultCharset());
             } catch (IOException e) {
@@ -57,7 +57,7 @@ public class Combo extends TelegramLongPollingBot {
         registerUpdate(update);
         if(update.getMessage().isCommand()){
             ComboCommand<Message> command = ComboCommand.buildCommand(update.getMessage());
-            SimpleUpdatePolicy policy = new SimpleUpdatePolicy(this, scraper);
+            SimpleUpdatePolicy policy = new SimpleUpdatePolicy(this, scraper, dataService);
             Message sent = command.applyPolicy(policy);
         }
     }
