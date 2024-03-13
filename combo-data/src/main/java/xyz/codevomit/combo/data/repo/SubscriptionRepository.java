@@ -5,4 +5,5 @@ import xyz.codevomit.combo.data.telegram.Subscription;
 
 public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
 
+    public Subscription findOneByChatId(Long chatId);
 }

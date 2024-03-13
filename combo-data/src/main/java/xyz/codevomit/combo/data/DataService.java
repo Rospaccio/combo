@@ -50,4 +50,14 @@ public class DataService {
     public Subscription saveSubscription(Subscription sub) {
         return  subRepo.save(sub);
     }
+
+    public boolean isAlreadySubscribed(Subscription sub){
+        try {
+            Subscription found = subRepo.findOneByChatId(sub.getChatId());
+            return found != null;
+        }
+        catch (Exception e){
+            return true;
+        }
+    }
 }

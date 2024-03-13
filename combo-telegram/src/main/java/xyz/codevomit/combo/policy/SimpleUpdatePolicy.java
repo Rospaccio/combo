@@ -75,7 +75,7 @@ public class SimpleUpdatePolicy implements CommandPolicy<Message> {
     @Override
     public Message processSelectionCommand(SelectionCommand selectionCommand) {
         Message message = null;
-        for (String id : ComicsIds.IDS){
+        for (String id : ComicsIds.IDS) {
             try {
                 InputStream stream = scraper.contentAsInputStream(id, LocalDate.now().minus(1, ChronoUnit.DAYS));
                 InputFile file = new InputFile(stream, id + " daily");
@@ -84,8 +84,7 @@ public class SimpleUpdatePolicy implements CommandPolicy<Message> {
                         .chatId("" + selectionCommand.getMessage().getChatId())
                         .build();
                 message = combo.execute(photo);
-            }
-            catch (Exception te){
+            } catch (Exception te) {
                 log.error("Error!", te);
             }
         }
@@ -96,11 +95,18 @@ public class SimpleUpdatePolicy implements CommandPolicy<Message> {
     public Message processSubscribeCommand(SubscribeCommand subscribeCommand) {
         Subscription sub = new Subscription();
         sub.setChatId(subscribeCommand.getMessage().getChatId());
-        dataService.saveSubscription(sub);
         try {
+
+            if (dataService.isAlreadySubscribed(sub)) {
+                SendMessage response = new SendMessage(sub.getChatId().toString(), "Already subscribed");
+                return combo.execute(response);
+            }
+            dataService.saveSubscription(sub);
+
             SendMessage response = new SendMessage(subscribeCommand.getMessage().getChatId().toString(), "OK");
             return combo.execute(response);
-        }catch (TelegramApiException e){
+        } catch (TelegramApiException e) {
+
             throw new RuntimeException(e);
         }
     }
