@@ -77,7 +77,7 @@ public class SimpleUpdatePolicy implements CommandPolicy<Message> {
         Message message = null;
         for (String id : ComicsIds.IDS) {
             try {
-                InputStream stream = scraper.contentAsInputStream(id, LocalDate.now().minus(1, ChronoUnit.DAYS));
+                InputStream stream = scraper.contentAsInputStream(id, LocalDate.now());
                 InputFile file = new InputFile(stream, id + " daily");
                 SendPhoto photo = SendPhoto.builder()
                         .photo(file)

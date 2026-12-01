@@ -29,8 +29,10 @@ public class WebSecurityConfig {
         httpSecurity
                 .authorizeHttpRequests((requests) -> requests
                         .requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).permitAll()
+                        .requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console")).permitAll()
+                        .requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/login.do")).permitAll()
                         .requestMatchers(AntPathRequestMatcher.antMatcher("/probe/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**")).authenticated()
+                        .requestMatchers(AntPathRequestMatcher.antMatcher("**")).authenticated()
                 )
                 .httpBasic(Customizer.withDefaults());
 

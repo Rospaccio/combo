@@ -57,7 +57,7 @@ public class ComboWebConfiguration implements WebMvcConfigurer {
     @Bean
     @Autowired
     public TaskScheduler taskScheduler(SubscriptionDispatcher subscriptionDispatcher,
-            @Value("${dispathcer.cron:0 9 * * * *}") String cronExpression){
+            @Value("${dispatcher.cronExpression:0 9 * * * *}") String cronExpression){
         ThreadPoolTaskScheduler taskScheduler = new ThreadPoolTaskScheduler();
         taskScheduler.initialize();
         taskScheduler.schedule(subscriptionDispatcher::dispatch, new CronTrigger(cronExpression));
